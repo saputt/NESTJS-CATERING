@@ -1,0 +1,86 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id String @id @default(uuid())
+  username String
+  email String @unique
+  password String
+  role ROLE @default(USER)
+
+  createdAt DateTime @default(now())
+
+  testimonial Testimonial[]
+  subscription Subscription[]
+}
+
+model Testimonial {
+  id String @id @default(uuid())
+  review String
+  rating Int
+  userId String
+  mealId String
+  user User @relation(references: [id], fields: [userId], onDelete: Cascade)
+  meal MealPlan @relation(references: [id], fields: [mealId], onDelete: Cascade)
+  @@index([userId])
+  @@index([mealId])
+}
+
+model MealPlan {
+  id String @id @default(uuid())
+  name String
+  price Float
+  averageRating Decimal?
+  description String
+  imageUrl String?
+  testimonial Testimonial[]
+  subscription Subscription[]
+}
+  
+model Subscription {
+  id String @id @default(uuid())
+  phoneNumber String
+  mealType MEALTYPE
+  deliveryDay Int[]
+  allergies String[]
+  status STATUSSUBS @default(ACTIVE)
+  endDate DateTime 
+  pausePeriodeStart DateTime?
+  pausePeriodeEnd DateTime?
+
+  mealId String
+  userId String
+  meal MealPlan @relation(references: [id], fields: [mealId], onDelete: Cascade)
+  user User @relation(references: [id], fields: [userId], onDelete: Cascade)
+  @@index([mealId])
+  @@index([userId])
+}
+
+enum STATUSSUBS {
+  ACTIVE
+  PAUSE
+  CANCEL
+}
+
+enum MEALTYPE {
+  BREAKFAST
+  LUNCH
+  DINNER
+}
+
+enum ROLE {
+  USER
+  ADMIN
+}
